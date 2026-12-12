@@ -1,0 +1,6 @@
+*.dsn
+*.ses
+*.kicad_prl
+*.png
+fp-info-cache
+*-backups/
