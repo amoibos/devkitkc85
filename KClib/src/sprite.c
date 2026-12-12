@@ -1,6 +1,6 @@
 #include "KClib.h"
 
-/* von sprite_asm.s gelesen und veraendert */
+/* read and modified by sprite_asm.s */
 const unsigned char *kc_spr_data;
 unsigned char kc_spr_width, kc_spr_height, kc_spr_column, kc_spr_y;
 unsigned char kc_spr_shift, kc_spr_visible;
@@ -21,7 +21,7 @@ void KC_drawSprite(unsigned int x, unsigned char y, const KC_sprite *sprite)
     kc_spr_column = (unsigned char)(x >> 3);
     kc_spr_shift = (unsigned char)x & 7;
 
-    /* am rechten und unteren Rand abschneiden */
+    /* clip at the right and bottom edge */
     columns = sprite->width + (kc_spr_shift ? 1 : 0);
     if (columns > 40 - kc_spr_column)
         columns = 40 - kc_spr_column;

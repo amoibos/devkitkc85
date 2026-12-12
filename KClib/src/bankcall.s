@@ -1,15 +1,15 @@
-;; Code in ROM-Baenken: get_bank/set_bank fuer das Trampolin
-;; ___sdcc_bcall_ehl aus der SDCC-Bibliothek (__banked-Funktionen).
+;; Code in ROM banks: get_bank/set_bank for the trampoline
+;; ___sdcc_bcall_ehl from the SDCC library (__banked functions).
         .module bankcall
         .globl  get_bank, set_bank
         .globl  _KC_setBank, _kc_bank_cur
 
         .area   _CODE
-get_bank:                               ; A = Bank im Fenster
+get_bank:                               ; A = bank in the window
         ld      a, (_kc_bank_cur)
         ret
 
-set_bank:                               ; A = Bank, alle Register bleiben
+set_bank:                               ; A = bank, all registers are preserved
         push    af
         push    bc
         push    de

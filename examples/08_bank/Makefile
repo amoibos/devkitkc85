@@ -1,4 +1,4 @@
-# 512-KByte-ROM fuer das M049: build/BANK.rom
+# 512 KB ROM for the M049: build/BANK.rom
 NAME = BANK
 SRCS = main.c
 include ../../KClib/kclib.mk

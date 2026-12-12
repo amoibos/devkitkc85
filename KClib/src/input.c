@@ -1,8 +1,8 @@
 #include "KClib.h"
 
-/* Variablen der CAOS-Tastaturroutine (IX = 01F0h) */
-#define CAOS_FLAGS (*(volatile unsigned char *)0x01F8)  /* Bit 0: Taste neu */
-#define CAOS_KEY   (*(volatile unsigned char *)0x01FD)  /* 0 nach Loslassen */
+/* variables of the CAOS keyboard routine (IX = 01F0h) */
+#define CAOS_FLAGS (*(volatile unsigned char *)0x01F8)  /* bit 0: new key */
+#define CAOS_KEY   (*(volatile unsigned char *)0x01FD)  /* 0 after release */
 
 static unsigned char last_key;
 

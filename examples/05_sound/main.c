@@ -1,4 +1,4 @@
-/* Tonleiter auf dem rechten Kanal, danach ein Zweiklang. */
+/* Scale on the right channel, then two notes at once. */
 #include "KClib.h"
 
 static const unsigned int scale[] = {

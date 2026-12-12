@@ -4,17 +4,17 @@
         .area   _CODE
 
 ;; void KC_setTile(unsigned char x, unsigned char y, unsigned char tile);
-;; sdcccall 1: x in A, y in L, tile als 1 Byte auf dem Stack (hier abraeumen).
-;; Setzt freigegebene Interrupts voraus und sperrt sie waehrend des Schreibens.
+;; sdcccall 1: x in A, y in L, tile as 1 byte on the stack (removed here).
+;; Expects enabled interrupts and disables them while writing.
         .globl  _KC_setTile
         .globl  _kc_model, _kc_blocks, _kc_pixel_left, _kc_pixel_right
 
-        BLOCKS = 4                      ; wie KC_TILE_BLOCKS
+        BLOCKS = 4                      ; same as KC_TILE_BLOCKS
 
 _KC_setTile:
         ld      c, a                    ; C = x
         ld      b, l                    ; B = y
-        pop     hl                      ; Ruecksprungadresse
+        pop     hl                      ; return address
         dec     sp
         pop     af                      ; A = tile
         push    hl
@@ -26,7 +26,7 @@ _KC_setTile:
         cp      a, #32
         ret     NC
 
-        ;; Block suchen; Eintrag: Zeiger (2), first, count
+        ;; find the block; entry: pointer (2), first, count
         ld      hl, #_kc_blocks
         ld      d, #BLOCKS
 find:
@@ -36,13 +36,13 @@ find:
         sub     a, (hl)                 ; A = tile - first
         inc     hl
         jr      C, next
-        cp      a, (hl)                 ; Carry: innerhalb von count
+        cp      a, (hl)                 ; carry: within count
         jr      C, found
 next:
         inc     hl
         dec     d
         jr      NZ, find
-        ret                             ; unbekannte Kachel
+        ret                             ; unknown tile
 
 found:
         dec     hl
@@ -50,14 +50,14 @@ found:
         dec     hl
         ld      e, (hl)
         inc     hl
-        ld      d, (hl)                 ; DE = Anfang des Blocks
+        ld      d, (hl)                 ; DE = start of the block
         ld      l, a
         ld      h, #0
         add     hl, hl
         add     hl, hl
         add     hl, hl
         add     hl, de
-        ex      de, hl                  ; DE = Muster der Kachel
+        ex      de, hl                  ; DE = pattern of the tile
 
         ld      a, (_kc_model)
         cp      a, #4
@@ -74,12 +74,12 @@ found:
         di
         in      a, (0x88)
         push    af
-        set     2, a                    ; IRM einblenden
+        set     2, a                    ; switch in the IRM
         out     (0x88), a
         call    _kc_blit4
         jr      done
 
-model23:                                ; HL = Zeilentabelle[y] + Spalte
+model23:                                ; HL = row table[y] + column
         ld      hl, #_kc_pixel_left
         ld      a, c
         cp      a, #32
@@ -109,6 +109,6 @@ same_page:
         call    _kc_blit23
 done:
         pop     af
-        out     (0x88), a               ; IRM wie vorher
+        out     (0x88), a               ; IRM as before
         ei
         ret

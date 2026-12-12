@@ -1,14 +1,14 @@
-/* Liest 464 KByte aus dem ROM: prueft jede Bank und zeigt ihren Text. */
+/* Reads 464 KB from the ROM: checks every bank and shows its text. */
 #include <KClib.h>
 #include "build/data.h"
 
 #define BANKS  (LEVELS_SIZE / KC_BANK_SIZE)
-#define RESULT (*(volatile unsigned char *)0x3E00)  /* fuer den Test */
+#define RESULT (*(volatile unsigned char *)0x3E00)  /* for the test */
 
 static char text[20];
 static unsigned char cross[8];
 
-/* Stichproben: jede 61. Adresse, so wechseln alle Adressbits */
+/* samples: every 61st address, so all address bits change */
 static unsigned char check(unsigned char bank)
 {
     unsigned int i;
@@ -25,7 +25,7 @@ void main(void)
     KC_init();
     KC_clear(KC_COLOR(7, 1));
     if (!KC_openBanks()) {
-        KC_print(1, 1, "KEIN M049 GEFUNDEN");
+        KC_print(1, 1, "NO M049 FOUND");
         KC_waitKey();
         return;
     }
@@ -39,13 +39,13 @@ void main(void)
         else
             KC_print(bank < 16 ? 17 : 37, y, "!");
     }
-    /* 8 Byte ueber die Grenze von Bank 1 nach Bank 2 */
+    /* 8 bytes across the boundary from bank 1 to bank 2 */
     KC_bankCopy(cross, 1, KC_BANK_SIZE - 4, 8);
-    if (cross[0] == (unsigned char)(0xFC ^ 0x3F ^ 5) && cross[4] == 'D'
+    if (cross[0] == (unsigned char)(0xFC ^ 0x3F ^ 5) && cross[4] == 'T'
         && cross[7] == 'S')
         ++good;
-    RESULT = good;                  /* 30 = alles richtig */
-    KC_print(1, 20, good == BANKS + 1 ? "ALLE BAENKE OK" : "FEHLER");
+    RESULT = good;                  /* 30 = everything correct */
+    KC_print(1, 20, good == BANKS + 1 ? "ALL BANKS OK" : "ERROR");
     KC_waitKey();
     KC_closeBanks();
 }

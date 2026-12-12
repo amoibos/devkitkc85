@@ -1,10 +1,10 @@
-;; Ein Pixel setzen, loeschen oder umdrehen. Der IRM ist eingeblendet.
+;; Set, clear or invert one pixel. The IRM is switched in.
         .module plot_asm
         .globl  _kc_pset, _kc_plot_keep, _kc_plot_flip, kc_address
         .globl  _kc_model, _kc_pixel_left, _kc_pixel_right
 
         .area   _DATA
-;; neu = (alt ODER (Maske UND NICHT keep)) XOR (Maske UND flip)
+;; new = (old OR (mask AND NOT keep)) XOR (mask AND flip)
 _kc_plot_keep:  .ds     1
 _kc_plot_flip:  .ds     1
 
@@ -13,7 +13,7 @@ masks:  .db     0x80, 0x40, 0x20, 0x10, 0x08, 0x04, 0x02, 0x01
 
 ;; void kc_pset(unsigned int x, unsigned int y);  HL = x, E = y
 _kc_pset:
-        ld      a, h                    ; x >= 320 entfaellt
+        ld      a, h                    ; x >= 320 is dropped
         or      a, a
         jr      Z, inside
         dec     a
@@ -30,10 +30,10 @@ inside:
         rr      l
         srl     l
         srl     l
-        ld      d, l                    ; D = Spalte
+        ld      d, l                    ; D = column
         ld      hl, #masks
         add     hl, bc
-        ld      b, (hl)                 ; B = Maske
+        ld      b, (hl)                 ; B = mask
         call    kc_address
 apply:
         ld      a, (_kc_plot_keep)
@@ -49,21 +49,21 @@ apply:
         ld      (hl), a
         ret
 
-;; HL = Adresse des Pixelbytes zu Spalte D und Zeile E.
-;; Veraendert A, C, DE; B bleibt.
+;; HL = address of the pixel byte for column D and line E.
+;; Changes A, C, DE; B is preserved.
 kc_address:
         ld      a, (_kc_model)
         cp      a, #4
         jr      NZ, address23
 
-        ;; /4: Spalte im High-Byte, Zeile im Low-Byte
+        ;; /4: column in the high byte, line in the low byte
         ld      a, d
         add     a, #0x80
         ld      h, a
         ld      l, e
         ret
 
-        ;; /2, /3: Anfang der Zellenzeile aus der Tabelle, dann Zeile 0..7
+        ;; /2, /3: start of the cell row from the table, then line 0..7
 address23:
         ld      a, d
         cp      a, #32
@@ -88,20 +88,20 @@ entry:
         inc     hl
         ld      h, (hl)
         ld      l, a
-        ld      a, e                    ; Zeile in der Zelle:
-        and     a, #0x01                ; Bit 0 -> +80h
+        ld      a, e                    ; line within the cell:
+        and     a, #0x01                ; bit 0 -> +80h
         rrca
         ld      c, a
         ld      a, e
-        and     a, #0x04                ; Bit 2 -> +20h
+        and     a, #0x04                ; bit 2 -> +20h
         add     a, a
         add     a, a
         add     a, a
         or      a, c
-        or      a, d                    ; Spalte (< 32)
+        or      a, d                    ; column (< 32)
         ld      c, a
         ld      a, e
-        and     a, #0x02                ; Bit 1 -> +100h
+        and     a, #0x02                ; bit 1 -> +100h
         rrca
         ld      d, a
         ld      e, c

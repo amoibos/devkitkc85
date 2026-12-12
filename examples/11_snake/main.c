@@ -1,6 +1,6 @@
-/* Snake fuer ein oder zwei Spieler. Spieler 1 lenkt mit den Pfeiltasten,
-   Spieler 2 mit WASD oder dem Joystick am M008. Gefressenes bringt Punkte,
-   wer an die Mauer oder eine Schlange stoesst, verliert ein Leben. */
+/* Snake for one or two players. Player 1 steers with the arrow keys, player 2
+   with WASD or the joystick on the M008. Eating scores points, hitting the wall
+   or a snake costs a life. */
 #include <stdint.h>
 #include <stdlib.h>
 #include "KClib.h"
@@ -8,7 +8,7 @@
 #define SCREEN_COLS     40
 #define SCREEN_ROWS     32
 
-/* Spielfeld innerhalb der Mauer, Zeile 0 zeigt den Stand */
+/* playing field inside the wall, row 0 shows the score */
 #define WALL_LEFT       0
 #define WALL_RIGHT      (SCREEN_COLS - 1)
 #define WALL_TOP        1
@@ -17,21 +17,21 @@
 #define FIELD_ROWS      (WALL_BOTTOM - WALL_TOP - 1)
 
 #define PLAYERS         2
-#define RING            256     /* Indizes sind uint8_t und laufen um */
+#define RING            256     /* the indices are uint8_t and wrap around */
 #define MAX_LENGTH      (RING - 1)
 #define START_LENGTH    4
 #define LIVES_DUEL      3
 #define LIVES_SINGLE    1
 
-/* Start: Spalte des Schwanzendes, Zeile; Spieler 2 laeuft nach links */
+/* start: column of the tail end, row; player 2 moves to the left */
 #define START_X1        6
 #define START_Y1        10
 #define START_X2        (SCREEN_COLS - 1 - START_X1)
 #define START_Y2        22
-#define SPAWN_CLEAR     8       /* freie Felder vor dem Kopf */
-#define SPAWN_WAIT      6       /* Schritte, bis die Schlange losfaehrt */
+#define SPAWN_CLEAR     8       /* free cells in front of the head */
+#define SPAWN_WAIT      6       /* steps until the snake starts moving */
 
-/* Bilder je Schritt: alle ITEMS_PER_LEVEL Treffer eines weniger */
+/* frames per step: one less every ITEMS_PER_LEVEL items eaten */
 #define DELAY_START     8
 #define DELAY_MIN       3
 #define ITEMS_PER_LEVEL 5
@@ -48,7 +48,7 @@
 #define TILE_COUNT      9
 #define TILE_BYTES      8
 
-/* Gegenstaende auf dem Feld: Anteil in Zehnteln, Punkte, Lebensdauer */
+/* items on the field: share in tenths, points, lifetime */
 #define ITEMS           3
 #define ITEM_ROLL       10
 #define ROLL_APPLE      6
@@ -83,10 +83,10 @@
 #define KEY_LEFT2       'A'
 #define KEY_DOWN2       'S'
 #define KEY_RIGHT2      'D'
-#define LOWER_CASE      0x20    /* mit Shift kommen Kleinbuchstaben */
+#define LOWER_CASE      0x20    /* with shift the letters arrive in lower case */
 #define VOLUME          10
 
-/* Statuszeile */
+/* status line */
 #define SCORE_DIGITS    4
 #define DECIMAL         10
 #define RECORD_X        34
@@ -98,21 +98,21 @@
 #define SCORE2_X        32
 #define LABEL2_X        37
 
-#define TEXT_SCORE      "PUNKTE"
-#define TEXT_RECORD     "REKORD"
+#define TEXT_SCORE      "SCORE"
+#define TEXT_RECORD     "BEST"
 #define TEXT_P1         "P1"
 #define TEXT_P2         "P2"
-#define TEXT_SINGLE     "1  EIN SPIELER"
-#define TEXT_DUEL       "2  ZWEI SPIELER"
-#define TEXT_QUIT       "Q  ENDE"
-#define TEXT_KEYS1      "SPIELER 1: PFEILTASTEN"
-#define TEXT_KEYS2      "SPIELER 2: WASD ODER JOYSTICK"
-#define TEXT_BREAK      "BRK: ABBRECHEN"
+#define TEXT_SINGLE     "1  ONE PLAYER"
+#define TEXT_DUEL       "2  TWO PLAYERS"
+#define TEXT_QUIT       "Q  QUIT"
+#define TEXT_KEYS1      "PLAYER 1: ARROW KEYS"
+#define TEXT_KEYS2      "PLAYER 2: WASD OR JOYSTICK"
+#define TEXT_BREAK      "BRK: ABORT"
 #define TEXT_OVER       " GAME OVER "
-#define TEXT_WIN1       " SPIELER 1 GEWINNT "
-#define TEXT_WIN2       " SPIELER 2 GEWINNT "
-#define TEXT_DRAW       " UNENTSCHIEDEN "
-#define TEXT_AGAIN      " LEERTASTE: MENUE "
+#define TEXT_WIN1       " PLAYER 1 WINS "
+#define TEXT_WIN2       " PLAYER 2 WINS "
+#define TEXT_DRAW       " DRAW "
+#define TEXT_AGAIN      " SPACE: MENU "
 
 #define MENU_X          12
 #define MENU_Y          17
@@ -122,7 +122,7 @@
 #define AGAIN_Y         16
 #define CENTERED(text)  ((uint8_t)((SCREEN_COLS - sizeof(text) + 1) >> 1))
 
-/* Schriftzug SNAKE aus Bloecken */
+/* the word SNAKE built from blocks */
 #define LETTERS         5
 #define LETTER_COLS     5
 #define LETTER_ROWS     5
@@ -130,8 +130,8 @@
 #define LOGO_X          5
 #define LOGO_Y          6
 
-/* Bahn der Intro-Schlange: Rechteck mit Wellen nach aussen. Die Kanten muessen
-   ein ungerades Vielfaches von WAVE lang sein, damit die Ecken anschliessen. */
+/* Path of the intro snake: a rectangle with waves to the outside. The edges
+   have to be an odd multiple of WAVE long so that the corners connect. */
 #define PATH_LEFT       3
 #define PATH_RIGHT      36
 #define PATH_TOP        3
@@ -140,21 +140,21 @@
 #define INTRO_LENGTH    30
 #define INTRO_DELAY     3
 
-/* Richtungen paarweise, so ist die Gegenrichtung richtung ^ 1 */
+/* directions in pairs, so the opposite direction is direction ^ 1 */
 #define DIR_LEFT        0
 #define DIR_RIGHT       1
 #define DIR_UP          2
 #define DIR_DOWN        3
 #define DIR_OPPOSITE    1
-#define TURN_QUEUE      2       /* schnelle Doppelkurven nicht verlieren */
+#define TURN_QUEUE      2       /* do not lose quick double turns */
 
-/* Dauern in Bildern; die Pause trennt gleiche Toene */
+/* durations in frames; the rest separates equal notes */
 #define GAP             2
 #define EIGHTH          10
 #define QUARTER         (EIGHTH << 1)
 #define NOTE(hz, frames) KC_NOTE(hz, (frames) - GAP), KC_REST(GAP)
 #define N(hz, eighths)  NOTE(hz, (eighths) * EIGHTH)
-/* Tonhoehen in Hz */
+/* pitches in Hz */
 #define A4              440
 #define B4              494
 #define C5              523
@@ -169,12 +169,12 @@ typedef struct {
 } cell;
 
 typedef struct {
-    uint8_t head, tail;                 /* Indizes in den Ringpuffer */
+    uint8_t head, tail;                 /* indices into the ring buffer */
     uint8_t direction;
     uint8_t turns[TURN_QUEUE], turn_count;
     uint8_t lives, wait;
     unsigned int score;
-    /* der anstehende Schritt */
+    /* the pending step */
     cell target;
     uint8_t moving, grows, eats, hit;
 } snake;
@@ -196,7 +196,7 @@ static const uint8_t tiles[TILE_COUNT * TILE_BYTES] = {
     0x00, 0x6C, 0xFE, 0xFE, 0x7C, 0x38, 0x10, 0x00,
 };
 
-/* S N A K E, je Zeile 5 Bit, hoechstes links */
+/* S N A K E, 5 bits per row, most significant on the left */
 static const uint8_t logo[LETTERS][LETTER_ROWS] = {
     { 0x0F, 0x10, 0x0E, 0x01, 0x1E },
     { 0x11, 0x19, 0x15, 0x13, 0x11 },
@@ -205,7 +205,7 @@ static const uint8_t logo[LETTERS][LETTER_ROWS] = {
     { 0x1F, 0x10, 0x1E, 0x10, 0x1F },
 };
 
-/* Korobeiniki, russisches Volkslied; je Zeile ein Takt */
+/* Korobeiniki, Russian folk song; one bar per line */
 static const KC_note melody[] = {
     N(E5, 2), N(B4, 1), N(C5, 1), N(D5, 2), N(C5, 1), N(B4, 1),
     N(A4, 2), N(A4, 1), N(C5, 1), N(E5, 2), N(D5, 1), N(C5, 1),
@@ -224,12 +224,12 @@ static const KC_note sound_crash[] = {
     KC_NOTE(330, 6), KC_NOTE(220, 6), KC_NOTE(150, 8), KC_NOTE(90, 16), KC_END
 };
 
-static uint8_t board[SCREEN_ROWS][SCREEN_COLS];   /* Kachel je Zelle */
-static cell bodies[PLAYERS][RING];      /* im Intro ist bodies[0] die Bahn */
+static uint8_t board[SCREEN_ROWS][SCREEN_COLS];   /* tile per cell */
+static cell bodies[PLAYERS][RING];      /* in the intro bodies[0] is the path */
 static snake snakes[PLAYERS];
 static item items[ITEMS];
 static uint8_t players, delay, eaten;
-static uint8_t key, joy_pressed;        /* Eingaben dieses Bildes */
+static uint8_t key, joy_pressed;        /* input of this frame */
 static unsigned int record;
 
 static void draw(uint8_t x, uint8_t y, uint8_t tile, uint8_t color)
@@ -262,7 +262,7 @@ static void print_number(uint8_t x, unsigned int value, uint8_t color)
     print_colored(x, 0, text, color);
 }
 
-/* Ein Bild warten, Ton weiterfuehren, Eingaben lesen. */
+/* Wait one frame, keep the sound going, read the input. */
 static void next_frame(void)
 {
     static uint8_t joy_before;
@@ -291,8 +291,8 @@ static void add_path(uint8_t x, uint8_t y)
     path_length++;
 }
 
-/* Eine Kante ab (x, y) in Richtung (dx, dy), Wellenberge um (ox, oy). Wo die
-   Welle springt, fuellt eine Zusatzzelle die Luecke. */
+/* One edge from (x, y) in direction (dx, dy), wave crests by (ox, oy). Where
+   the wave jumps, an extra cell fills the gap. */
 static void add_edge(uint8_t x, uint8_t y, int8_t dx, int8_t dy,
                      int8_t ox, int8_t oy, uint8_t length)
 {
@@ -347,7 +347,7 @@ static void draw_intro(void)
     add_edge(PATH_LEFT, PATH_BOTTOM, 0, -1, -1, 0, PATH_BOTTOM - PATH_TOP);
 }
 
-/* Die Schlange ein Feld weiter auf der geschlossenen Bahn */
+/* move the snake one cell along the closed path */
 static void animate_intro(void)
 {
     static uint8_t front;
@@ -367,7 +367,7 @@ static void animate_intro(void)
     draw(c->x, c->y, TILE_HEAD, COLOR_PLAYER1);
 }
 
-/* Intro mit Auswahl. 0 = beenden, sonst Zahl der Spieler. */
+/* Intro with selection. 0 = quit, otherwise the number of players. */
 static uint8_t menu(void)
 {
     static unsigned int seed;
@@ -377,7 +377,7 @@ static uint8_t menu(void)
     start_music();
     for (;;) {
         next_frame();
-        seed++;                         /* die Wartezeit setzt den Zufall */
+        seed++;                         /* the waiting time seeds the random generator */
         if (key == KEY_QUIT)
             return 0;
         if (key == KEY_SINGLE || key == KEY_DUEL) {
@@ -447,7 +447,7 @@ static void show_score(uint8_t player)
     }
 }
 
-/* Passt eine waagerechte Schlange samt Anlauf in diese Zeile? */
+/* Does a horizontal snake plus its run-up fit into this row? */
 static uint8_t row_free(uint8_t x, uint8_t y, int8_t dx)
 {
     for (uint8_t i = 0; i < START_LENGTH + SPAWN_CLEAR; i++, x += dx)
@@ -456,7 +456,7 @@ static uint8_t row_free(uint8_t x, uint8_t y, int8_t dx)
     return 1;
 }
 
-/* Setzt die Schlange an ihren Startplatz oder in die naechste freie Zeile. */
+/* Puts the snake at its starting place or into the next free row. */
 static void spawn(uint8_t player)
 {
     snake *s = &snakes[player];
@@ -536,10 +536,10 @@ static void turn(uint8_t player, uint8_t wanted)
         s->turns[s->turn_count++] = wanted;
 }
 
-/* Tasten und Joystick auf die Spieler verteilen. Allein geht alles drei. */
+/* Distribute keys and joystick to the players. Alone, all three work. */
 static void steer(void)
 {
-    uint8_t second = players - 1;       /* allein: Spieler 1 */
+    uint8_t second = players - 1;       /* alone: player 1 */
 
     switch (key) {
     case KC_KEY_LEFT:  turn(0, DIR_LEFT); break;
@@ -586,7 +586,7 @@ static void plan_move(uint8_t player)
     s->grows = s->eats && (uint8_t)(s->head - s->tail) < MAX_LENGTH - 1;
 }
 
-/* Ein Schwanzende, das gleich weiterrueckt, darf betreten werden. */
+/* A tail end that is about to move on may be entered. */
 static uint8_t is_vacating(cell c)
 {
     for (uint8_t p = 0; p < players; p++) {
@@ -609,7 +609,7 @@ static void check_move(uint8_t player)
     if (tile == TILE_WALL
         || ((tile == TILE_BODY || tile == TILE_HEAD) && !is_vacating(s->target)))
         s->hit = 1;
-    for (uint8_t p = 0; p < players; p++)       /* Kopf an Kopf */
+    for (uint8_t p = 0; p < players; p++)       /* head to head */
         if (p != player && snakes[p].moving
             && snakes[p].target.x == s->target.x
             && snakes[p].target.y == s->target.y)
@@ -633,7 +633,7 @@ static void eat(uint8_t player)
             place_item(&items[i]);
 }
 
-/* Alle Schlangen gleichzeitig: erst pruefen, dann zeichnen. */
+/* All snakes at the same time: check first, then draw. */
 static void step(void)
 {
     for (uint8_t p = 0; p < players; p++)
@@ -662,7 +662,7 @@ static void step(void)
             s->tail++;
         }
     }
-    /* Koepfe erst jetzt, alle Schwanzenden sind frei */
+    /* heads only now, all tail ends are free */
     for (uint8_t p = 0; p < players; p++) {
         snake *s = &snakes[p];
 
@@ -693,7 +693,7 @@ static void step(void)
     }
 }
 
-/* Bis keiner mehr Leben hat. 0 = abgebrochen. */
+/* until nobody has a life left. 0 = aborted. */
 static uint8_t play(void)
 {
     uint8_t frames = 0;
@@ -740,7 +740,7 @@ void main(void)
         uint8_t finished = play();
         KC_stopMusic();
         if (!finished)
-            continue;                   /* zurueck ins Menue */
+            continue;                   /* back to the menu */
         show_result();
         do
             next_frame();

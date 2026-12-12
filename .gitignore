@@ -1,5 +1,5 @@
-# Build-Ausgaben
+# build output
 build/
 __pycache__/
-# JKCEMU selbst herunterladen: http://www.jens-mueller.org/jkcemu
+# download JKCEMU yourself: http://www.jens-mueller.org/jkcemu
 emu/

@@ -1,101 +1,100 @@
 # devkitKC85
 
-C-Bibliothek, Werkzeuge und Beispiele, um mit [SDCC](https://sdcc.sourceforge.net/)
-Programme für den KC85/2, /3 und /4 zu schreiben. Ein Programm läuft auf allen
-drei Modellen, `KC_init` erkennt das Modell selbst.
+C library, tools and examples for writing programs for the KC85/2, /3 and /4
+with [SDCC](https://sdcc.sourceforge.net/). One program runs on all three
+models, `KC_init` detects the model itself.
 
-## Was KClib kann
+## What KClib can do
 
-- Text, 8×8-Kacheln und Farben je Zelle, direkt in den Bildspeicher
-- Software-Sprites bis 32 Pixel Breite, pixelgenau
-- Punkte, Linien und Kreise
-- Bildtakt (etwa 50 Bilder je Sekunde) und Bildseiten auf dem KC85/4
-- Zwei Rechteckkanäle, Musik und Soundeffekte im Bildtakt
-- Tastatur und Joystick am Modul M008
-- Große ROMs bis 512 KByte auf dem Modul M049, auch mit Programmcode in Bänken
+- Text, 8×8 tiles and colours per cell, written directly to video memory
+- Software sprites up to 32 pixels wide, positioned to the pixel
+- Points, lines and circles
+- Frame timing (about 50 frames per second) and screen pages on the KC85/4
+- Two square wave channels, music and sound effects driven per frame
+- Keyboard, and joystick on the M008 module
+- Large ROMs up to 512 KB on the M049 module, including program code in banks
 
-Die Schnittstelle steht mit Erläuterungen in
-[KClib/include/KClib.h](KClib/include/KClib.h), Entwurf und Messwerte in
-[docs/ENTWURF.md](docs/ENTWURF.md).
+The interface is documented in [KClib/include/KClib.h](KClib/include/KClib.h),
+design notes and measurements are in [docs/DESIGN.md](docs/DESIGN.md).
 
-## Voraussetzungen
+## Requirements
 
-- SDCC (samt `sdasz80` und `sdar`)
-- GNU Make und Python 3
-- für `tools/png2kc.py` zusätzlich Pillow
-- zum Ausprobieren [JKCEMU](http://www.jens-mueller.org/jkcemu/); die
-  Emulatortests erwarten `emu/jkcemu-1.0.jar` und ein JDK
+- SDCC (including `sdasz80` and `sdar`)
+- GNU Make and Python 3
+- Pillow, only for `tools/png2kc.py`
+- [JKCEMU](http://www.jens-mueller.org/jkcemu/) to try things out; the emulator
+  tests expect `emu/jkcemu-1.0.jar` and a JDK
 
-Die Bauregeln sind bisher nur unter Windows erprobt.
+The build rules have only been tried on Windows so far.
 
-## Bauen und starten
+## Build and run
 
 ```
 make -C examples/11_snake
 ```
 
-Das Ergebnis liegt in `examples/11_snake/build/SNAKE.KCC`. Die Datei in JKCEMU
-laden und im CAOS-Menü `SNAKE` eingeben.
+The result is `examples/11_snake/build/SNAKE.KCC`. Load the file in JKCEMU and
+enter `SNAKE` in the CAOS menu.
 
-## Beispiele
+## Examples
 
-| Ordner | Zeigt |
+| Folder | Shows |
 |---|---|
-| `01_hello` | das kleinste Programm |
-| `02_text` | Textausgabe |
-| `03_tiles` | Kacheln aus einem PNG |
-| `04_move` | Tastatur und Bildtakt |
-| `05_sound` | Tonleiter und Zweiklang |
-| `06_sprite` | ein Sprite pixelweise bewegen |
-| `07_pages` | Seitenumschaltung auf dem KC85/4 |
-| `08_bank` | ein ROM von 480 KByte lesen |
-| `09_grafik` | Linien und Kreise |
-| `10_melodie` | Melodie, Begleitung und Effekte |
-| `11_snake` | Snake für ein oder zwei Spieler |
+| `01_hello` | the smallest program |
+| `02_text` | text output |
+| `03_tiles` | tiles from a PNG |
+| `04_move` | keyboard and frame timing |
+| `05_sound` | a scale and two notes at once |
+| `06_sprite` | moving a sprite pixel by pixel |
+| `07_pages` | page flipping on the KC85/4 |
+| `08_bank` | reading a 480 KB ROM |
+| `09_graphics` | lines and circles |
+| `10_melody` | melody, accompaniment and effects |
+| `11_snake` | Snake for one or two players |
 
 ### Snake
 
-Im Intro `1` für einen oder `2` für zwei Spieler wählen. Spieler 1 lenkt mit den
-Pfeiltasten, Spieler 2 mit WASD oder dem Joystick. `BRK` bricht ab. Die
-KC85-Tastatur überträgt immer nur eine Taste; wirklich gleichzeitig können
-beide Spieler nur mit dem Joystick lenken.
+Choose `1` for one or `2` for two players in the intro. Player 1 steers with the
+arrow keys, player 2 with WASD or the joystick. `BRK` aborts. The KC85 keyboard
+only ever transmits one key, so both players can only steer truly at the same
+time with the joystick.
 
-## Eigenes Programm
+## Your own program
 
-Ein Ordner neben den Beispielen braucht ein `Makefile`:
+A folder next to the examples needs a `Makefile`:
 
 ```make
-NAME = MEIN
+NAME = MINE
 SRCS = main.c
 include ../../KClib/kclib.mk
 ```
 
-und eine `menu.s` mit dem Wort, das im CAOS-Menü erscheint:
+and a `menu.s` with the word that shows up in the CAOS menu:
 
 ```
         .module menu
         .area   _CODE
         .db     0x7F, 0x7F
-        .ascii  "MEIN"
+        .ascii  "MINE"
         .db     0x01
 ```
 
-## ROM-Images für das M049
+## ROM images for the M049
 
-`tools/mkbanks.py` packt ein Programm und Datendateien zu einem ROM-Image, siehe
-`examples/08_bank`. Start am KC, mit dem Modul in Schacht 08:
+`tools/mkbanks.py` packs a program and data files into a ROM image, see
+`examples/08_bank`. To start it on the KC with the module in slot 08:
 
 ```
-SWITCH 4 0      (nur KC85/4)
+SWITCH 4 0      (KC85/4 only)
 SWITCH 8 41
-BANK            (das Menüwort des Programms)
+BANK            (the menu word of the program)
 ```
 
 ## Tests
 
-`tests/` enthält Testprogramme zu den Teilen der Bibliothek. Automatisch laufen
-`tests/bank/run.py` und `tests/rom/romtest.py` in JKCEMU.
+`tests/` contains test programs for the parts of the library.
+`tests/bank/run.py` and `tests/rom/romtest.py` run automatically in JKCEMU.
 
-## Lizenz
+## License
 
 [MIT](LICENSE)

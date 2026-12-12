@@ -1,4 +1,4 @@
-/* Linien und Kreise */
+/* lines and circles */
 #include "KClib.h"
 
 void main(void)
@@ -13,6 +13,6 @@ void main(void)
     }
     for (i = 10; i <= 100; i += 15)
         KC_circle(160, 128, i);
-    KC_print(15, 0, "GRAFIK");
+    KC_print(15, 0, "GRAPHICS");
     KC_waitKey();
 }

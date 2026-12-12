@@ -1,4 +1,4 @@
-;; XOR-Ausgabe eines Sprites, Zeile fuer Zeile. Werte setzt sprite.c.
+;; XOR output of a sprite, line by line. sprite.c sets the values.
         .module sprite_asm
         .globl  _kc_sprite_run
         .globl  _kc_model, _kc_pixel_left, _kc_pixel_right
@@ -6,12 +6,12 @@
         .globl  _kc_spr_column, _kc_spr_y, _kc_spr_shift, _kc_spr_visible
 
         .area   _DATA
-row:    .ds     5                       ; eine verschobene Zeile
+row:    .ds     5                       ; one shifted line
 
         .area   _CODE
 _kc_sprite_run:
 next_row:
-        ;; Zeile holen und ein Byte Null anhaengen
+        ;; fetch the line and append a zero byte
         ld      hl, (_kc_spr_data)
         ld      de, #row
         ld      a, (_kc_spr_width)
@@ -22,7 +22,7 @@ next_row:
         ld      (de), a
         ld      (_kc_spr_data), hl
 
-        ;; um x & 7 Pixel nach rechts schieben
+        ;; shift right by x & 7 pixels
         ld      a, (_kc_spr_shift)
         or      a, a
         jr      Z, shifted
@@ -45,13 +45,13 @@ shifted:
         di
         in      a, (0x88)
         push    af
-        set     2, a                    ; IRM einblenden
+        set     2, a                    ; switch in the IRM
         out     (0x88), a
         ld      a, (_kc_model)
         cp      a, #4
         jr      NZ, rows23
 
-        ;; /4: Spalte im High-Byte, Zeile im Low-Byte
+        ;; /4: column in the high byte, line in the low byte
         ld      a, (_kc_spr_column)
         add     a, #0x80
         ld      h, a
@@ -68,7 +68,7 @@ put4:
 
 rows23:
         ld      a, (_kc_spr_column)
-        ld      c, a                    ; C = aktuelle Spalte
+        ld      c, a                    ; C = current column
         cp      a, #32
         jr      NC, start_right
         ld      hl, #_kc_pixel_left
@@ -95,7 +95,7 @@ put23:
         inc     hl
         inc     c
         ld      a, c
-        cp      a, #32                  ; Wechsel in den rechten Block
+        cp      a, #32                  ; change to the right block
         jr      NZ, no_wrap
         ld      hl, #_kc_pixel_right
         call    line_address
@@ -104,7 +104,7 @@ no_wrap:
 
 row_done:
         pop     af
-        out     (0x88), a               ; IRM wie vorher
+        out     (0x88), a               ; IRM as before
         ei
         ld      hl, #_kc_spr_y
         inc     (hl)
@@ -113,8 +113,8 @@ row_done:
         jp      NZ, next_row
         ret
 
-;; HL = Tabelle der Zellenzeilen; Ergebnis HL = Anfang der Pixelzeile
-;; _kc_spr_y. Veraendert A.
+;; HL = table of the cell rows; result HL = start of the pixel line
+;; _kc_spr_y. Changes A.
 line_address:
         push    de
         ld      a, (_kc_spr_y)

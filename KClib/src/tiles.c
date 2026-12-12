@@ -1,6 +1,6 @@
 #include "KClib.h"
 
-/* auch von KC_setTile (settile.s) gelesen: Zeiger, first, count */
+/* also read by KC_setTile (settile.s): pointer, first, count */
 struct {
     const unsigned char *bits;
     unsigned char first;

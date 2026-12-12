@@ -1,7 +1,7 @@
 #include "KClib.h"
 
-/* CTC-Kanal 2 zaehlt den Bildaustastimpuls; CAOS laesst ihn fuer das Blinken
-   mitlaufen. Es genuegt, auf die naechste Aenderung des Zaehlers zu warten. */
+/* CTC channel 2 counts the vertical blanking pulse; CAOS keeps it running
+   for blinking. It is enough to wait for the next change of the counter. */
 __sfr __at(0x8E) ctc2;
 
 void KC_waitFrame(void)

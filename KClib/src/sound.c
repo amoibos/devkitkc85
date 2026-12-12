@@ -1,6 +1,6 @@
-/* CTC-Kanal 0 und 1 als Zeitgeber, jeder Nulldurchgang kippt den Ausgang.
-   Die Lautstaerke steht invertiert in Port 89h (Bit 4..1; Bit 0 bleibt, wie
-   es ist, weil der /4 es nicht fuer den Ton nutzt). */
+/* CTC channels 0 and 1 as timers, every zero crossing toggles the output.
+   The volume is stored inverted in port 89h (bits 4..1; bit 0 is left as it is
+   because the /4 does not use it for sound). */
 #include "KClib.h"
 
 __sfr __at(0x89) pio_b;
@@ -8,8 +8,8 @@ __sfr __at(0x8C) ctc0;
 __sfr __at(0x8D) ctc1;
 
 #define CTC_STOP       0x03
-#define CTC_START_16   0x07         /* Zeitgeber, Vorteiler 16 */
-#define CTC_START_256  0x27         /* Zeitgeber, Vorteiler 256 */
+#define CTC_START_16   0x07         /* timer, prescaler 16 */
+#define CTC_START_256  0x27         /* timer, prescaler 256 */
 
 void KC_tone(unsigned char channel, unsigned int divider)
 {
@@ -23,8 +23,7 @@ void KC_tone(unsigned char channel, unsigned int divider)
     } else if (!divider) {
         control = CTC_STOP;
     }
-    /* Steuerwort und Zeitkonstante gehoeren zusammen; 256 wird als 0
-       geschrieben. */
+    /* Control word and time constant belong together; 256 is written as 0. */
     __asm__("di");
     if (channel == KC_RIGHT) {
         ctc0 = control;
@@ -45,7 +44,7 @@ void KC_setVolume(unsigned char volume)
     if (volume > 15)
         volume = 15;
     bits = (unsigned char)((15 - volume) << 1);
-    __asm__("di");                  /* CAOS aendert andere Bits des Ports */
+    __asm__("di");                  /* CAOS changes other bits of the port */
     pio_b = (pio_b & 0xE1) | bits;
     __asm__("ei");
 }

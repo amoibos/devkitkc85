@@ -7,7 +7,7 @@ CFLAGS = -mz80 -I$(LIB)/include
 COMMON = $(BUILD)/menu.rel $(BUILD)/crt0_kc.rel $(BUILD)/main.rel          $(BUILD)/print.rel $(BUILD)/caos.rel
 LINK   = sdcc -mz80 --no-std-crt0 --code-loc 0x0200 --data-loc 0
 
-# IRQT mit Huelle, NOIRQ als Gegenprobe ohne Huelle
+# IRQT with the wrapper, NOIRQ as cross-check without it
 all: $(BUILD)/IRQT.KCC $(BUILD)/NOIRQ.KCC
 
 $(BUILD):

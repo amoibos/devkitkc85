@@ -1,16 +1,16 @@
 #include "kc_video.h"
 
-#define CAOS_CCTL0  (*(const unsigned char **)0xB7A6)    /* Zeichen ab 20h */
+#define CAOS_CCTL0  (*(const unsigned char **)0xB7A6)    /* characters from 20h */
 #define BYTE_AT(a)  (*(volatile unsigned char *)(a))
 
 unsigned char kc_model;
 const unsigned char *kc_font;
 
-/* /2, /3: Anfangsadressen jeder Pixel-Zellenzeile, links (Spalte 0..31) und
-   rechts (Spalte 32..39). KC_init fuellt sie. */
+/* /2, /3: start addresses of every pixel cell row, left (columns 0..31) and
+   right (columns 32..39). KC_init fills them. */
 unsigned char *kc_pixel_left[32], *kc_pixel_right[32];
 
-/* /2, /3: Adresse eines Pixelbytes */
+/* /2, /3: address of a pixel byte */
 static unsigned char *pixel23(unsigned char x, unsigned char y)
 {
     if (x < 32)
@@ -33,7 +33,7 @@ void KC_init(void)
 
     kc_irm_on();
     kc_font = CAOS_CCTL0;
-    /* Nur der /4 hat zwei Ebenen unter derselben Adresse. */
+    /* Only the /4 has two planes at the same address. */
     LOCK();
     saved = BYTE_AT(0x8000);
     BYTE_AT(0x8000) = 0x55;
@@ -47,7 +47,7 @@ void KC_init(void)
 
     if (is4)
         kc_model = KC_MODEL_4;
-    else  /* CAOS 2.2 hat seinen Zeichensatz bei E600h, 3.1 bei EE00h */
+    else  /* CAOS 2.2 has its character set at E600h, 3.1 at EE00h */
         kc_model = ((unsigned int)kc_font < 0xEE00) ? KC_MODEL_2 : KC_MODEL_3;
 }
 

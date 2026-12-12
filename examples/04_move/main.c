@@ -1,5 +1,5 @@
-/* Eine Figur mit den Pfeiltasten steuern, ein Ball fliegt von selbst.
-   Gezeichnet werden nur die geaenderten Zellen. Ende mit Q. */
+/* Steer a figure with the arrow keys, a ball flies by itself.
+   Only the changed cells are drawn. Q quits. */
 #include "KClib.h"
 
 #define EMPTY   0
@@ -22,7 +22,7 @@ void main(void)
     KC_init();
     KC_clear(KC_COLOR(7, 1));
     KC_loadTiles(tiles, 0, 3);
-    KC_print(0, 0, "PFEILTASTEN   Q = ENDE");
+    KC_print(0, 0, "ARROW KEYS    Q = QUIT");
     KC_setTile(x, y, PLAYER);
 
     do {
@@ -30,7 +30,7 @@ void main(void)
         frame++;
         key = KC_getKey();
 
-        if ((frame & 3) == 0) {                /* gut 12 Schritte je Sekunde */
+        if ((frame & 3) == 0) {                /* a good 12 steps per second */
             KC_setTile(x, y, EMPTY);
             if (key == KC_KEY_LEFT && x > 0)   x--;
             if (key == KC_KEY_RIGHT && x < 39) x++;

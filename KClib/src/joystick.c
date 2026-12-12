@@ -1,6 +1,6 @@
 #include "KClib.h"
 
-/* PIO des M008, Port A: je Richtung und Knopf ein Bit, gedrueckt = 0 */
+/* PIO of the M008, port A: one bit per direction and button, pressed = 0 */
 __sfr __at(0x90) joy_data;
 __sfr __at(0x92) joy_control;
 
@@ -23,11 +23,11 @@ unsigned char KC_getJoystick(void)
         joy_control = PIO_IRQ_OFF;
         ready = 1;
     }
-    /* ohne Modul liest der Port FFh, also nichts gedrueckt */
+    /* without the module the port reads FFh, so nothing is pressed */
     unsigned char state = (unsigned char)~joy_data & JOY_MASK;
 
-    /* Gegenrichtungen zugleich gibt es nicht. JKCEMU liefert das vor der
-       ersten Bewegung. */
+    /* Opposite directions at once do not exist. JKCEMU reports that before the
+       first movement. */
     if ((state & JOY_VERTICAL) == JOY_VERTICAL
         || (state & JOY_HORIZONTAL) == JOY_HORIZONTAL)
         return 0;

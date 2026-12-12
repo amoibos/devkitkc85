@@ -1,11 +1,11 @@
-/* Sprites an Grenzfaellen; das Bild wird Pixel fuer Pixel verglichen. */
+/* Sprites at the limit cases; the screen is compared pixel by pixel. */
 #include "KClib.h"
 
 static const unsigned char background[] = {
     0x81, 0x00, 0x00, 0x18, 0x18, 0x00, 0x00, 0x81,
 };
 
-/* absichtlich unsymmetrisch */
+/* deliberately asymmetric */
 static const unsigned char arrow_data[] = {
     0x80, 0x01,  0xC0, 0x00,  0xE0, 0x00,  0xF0, 0x0F,
     0xF8, 0x00,  0xFC, 0x00,  0xFE, 0x00,  0xFF, 0xFF,
@@ -29,18 +29,18 @@ void main(void)
         for (x = 0; x < 40; x++)
             KC_setTile(x, y, 0);
 
-    for (i = 0; i < 8; i++)                     /* alle Verschiebungen */
+    for (i = 0; i < 8; i++)                     /* all shifts */
         KC_drawSprite(8 + i * 33, 5 + i * 3, &arrow);
-    for (i = 0; i < 8; i++)                     /* Grenze Spalte 31/32 */
+    for (i = 0; i < 8; i++)                     /* boundary column 31/32 */
         KC_drawSprite(236 + i * 5, 50 + i * 14, &bar);
-    KC_drawSprite(256, 170, &arrow);            /* beginnt in Spalte 32 */
-    KC_drawSprite(309, 180, &arrow);            /* rechts abgeschnitten */
+    KC_drawSprite(256, 170, &arrow);            /* starts in column 32 */
+    KC_drawSprite(309, 180, &arrow);            /* clipped on the right */
     KC_drawSprite(300, 200, &bar);
-    KC_drawSprite(100, 250, &arrow);            /* unten abgeschnitten */
-    KC_drawSprite(320, 10, &arrow);             /* ausserhalb: nichts */
-    KC_drawSprite(50, 100, &arrow);             /* zeichnen und loeschen */
+    KC_drawSprite(100, 250, &arrow);            /* clipped at the bottom */
+    KC_drawSprite(320, 10, &arrow);             /* outside: nothing */
+    KC_drawSprite(50, 100, &arrow);             /* draw and erase */
     KC_eraseSprite(50, 100, &arrow);
-    KC_drawSprite(60, 120, &arrow);             /* Ueberlappung */
+    KC_drawSprite(60, 120, &arrow);             /* overlap */
     KC_drawSprite(63, 123, &arrow);
     KC_waitKey();
 }

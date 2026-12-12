@@ -1,6 +1,6 @@
 #include "kc_video.h"
 
-/* /2, /3: Adresse eines Farbbytes, row = Pixelzeile / 4 (0..63) */
+/* /2, /3: address of a colour byte, row = pixel line / 4 (0..63) */
 static unsigned char *color23(unsigned char x, unsigned char row)
 {
     if (x < 32)
@@ -27,7 +27,7 @@ void KC_setColor(unsigned char x, unsigned char y, unsigned char color)
         port84 = CAOS_PORT84;
         UNLOCK();
     } else {
-        /* zwei Farbzeilen je Zelle, 20h auseinander */
+        /* two colour lines per cell, 20h apart */
         unsigned char *p = color23(x, y << 1);
         p[0] = color;
         p[0x20] = color;

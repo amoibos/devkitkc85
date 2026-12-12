@@ -2,18 +2,18 @@
 #include "kc_video.h"
 
 #define M049_TYPE   0x74
-#define WINDOW_ON   0x41            /* aktiv, bei 4000h, Segment 0 */
-#define RAM4_SLOT   0x04            /* interner RAM bei 4000h, nur /4 */
+#define WINDOW_ON   0x41            /* active, at 4000h, segment 0 */
+#define RAM4_SLOT   0x04            /* internal RAM at 4000h, /4 only */
 
 unsigned char kc_mod_type(unsigned char slot);
 unsigned char kc_mod_get(unsigned char slot);
 void kc_mod_set(unsigned char slot, unsigned char control);
 
 unsigned char kc_bank_slot;
-unsigned char kc_bank_cur;          /* Bank im Fenster */
+unsigned char kc_bank_cur;          /* bank in the window */
 static unsigned char ram4_before;
 
-/* CAOS fuehrt die Steuerbytes im Bildspeicher, daher IRM einschalten. */
+/* CAOS keeps the control bytes in video memory, so switch in the IRM. */
 unsigned char KC_openBanks(void)
 {
     unsigned char slot = 0x08;

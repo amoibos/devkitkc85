@@ -1,8 +1,8 @@
-/* Laesst Code mit IX als Rahmenzeiger laufen, waehrend Tasten gedrueckt
-   werden, und prueft, ob dabei Speicher auf dem Stack veraendert wird. */
+/* Runs code with IX as frame pointer while keys are pressed and checks
+   whether memory on the stack gets changed. */
 #include "KClib.h"
 
-#define CAOS_FLAGS (*(volatile unsigned char *)0x01F8)  /* Bit 0: Taste da */
+#define CAOS_FLAGS (*(volatile unsigned char *)0x01F8)  /* bit 0: key available */
 
 static unsigned int keys;
 
@@ -42,9 +42,9 @@ void main(void)
     unsigned int errors = 0;
     unsigned char round;
 
-    KC_puts("TEST LAEUFT\r\n");
+    KC_puts("TEST RUNNING\r\n");
     for (round = 0; round < 60; round++)
         errors += guarded();
-    KC_puts(keys ? "TASTEN ERKANNT\r\n" : "KEINE TASTE\r\n");
-    KC_puts(errors ? "FEHLER\r\n" : "SPEICHER OK\r\n");
+    KC_puts(keys ? "KEYS DETECTED\r\n" : "NO KEY\r\n");
+    KC_puts(errors ? "ERROR\r\n" : "MEMORY OK\r\n");
 }

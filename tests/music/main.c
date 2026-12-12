@@ -1,5 +1,5 @@
-/* Der Abspieler wird von Hand weitergeschaltet; nach jedem Schritt prueft
-   der Emulatortest die Toene beider Kanaele. */
+/* The player is advanced by hand; after every step the emulator test checks
+   the notes of both channels. */
 #include "KClib.h"
 
 static const KC_note a[] = { KC_NOTE(440, 200), KC_END };
@@ -33,6 +33,6 @@ void main(void)
     run(5);                     KC_waitKey();   /* 660, 330 */
     run(2);                     KC_waitKey();   /* 660, 262 */
     KC_playMusic(KC_LEFT, brief);
-    run(3);                     KC_waitKey();   /* 660, aus */
-    KC_stopMusic();             KC_waitKey();   /* aus, aus */
+    run(3);                     KC_waitKey();   /* 660, off */
+    KC_stopMusic();             KC_waitKey();   /* off, off */
 }

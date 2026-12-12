@@ -1,7 +1,7 @@
 #include <string.h>
 #include "kc_video.h"
 
-/* /2, /3: Abstand der Pixelzeile 0..7 vom Anfang der Zelle */
+/* /2, /3: offset of pixel line 0..7 from the start of the cell */
 static const unsigned int line23[8] = {
     0x000, 0x080, 0x100, 0x180, 0x020, 0x0A0, 0x120, 0x1A0
 };

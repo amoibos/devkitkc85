@@ -9,12 +9,12 @@ unsigned int first(unsigned char a, unsigned int b) __banked
     unsigned int r;
 
     ++calls;
-    r = second(resident_sum(a, b), 3000, 5);      /* andere Bank */
-    /* nach der Rueckkehr ist wieder Bank 1 da: Daten aus dem ROM lesen */
+    r = second(resident_sum(a, b), 3000, 5);      /* other bank */
+    /* after returning bank 1 is back: read data from the ROM */
     KC_bankRead(text, DATA_BANK, DATA_OFFSET, sizeof text);
-    if (text[0] != 'D' || text[4] != 'N')
+    if (text[0] != 'R' || text[4] != 'A')
         return 0;
-    return third(r);                              /* Bank 1 ruft Bank 1 */
+    return third(r);                              /* bank 1 calls bank 1 */
 }
 
 unsigned int third(unsigned int a) __banked

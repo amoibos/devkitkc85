@@ -1,7 +1,7 @@
-;; Innere Schleife von KC_line fuer Linien ganz im Bild. Die Adresse wird
-;; fortgeschrieben. Werte setzt line.c, der IRM ist eingeblendet.
-;; HL = Adresse, C = Maske, DE = Fehlerwert, B = Zaehler.
-;; Der Code liegt im RAM und wird vor jeder Linie angepasst.
+;; Inner loop of KC_line for lines completely on the screen. The address is
+;; advanced step by step. line.c sets the values, the IRM is switched in.
+;; HL = address, C = mask, DE = error value, B = counter.
+;; The code is in RAM and is patched before every line.
         .module line_asm
         .globl  _kc_line_run, kc_address
         .globl  _kc_model, _kc_plot_keep, _kc_plot_flip
@@ -10,11 +10,11 @@
         .globl  _kc_line_left, _kc_line_up, _kc_line_steep
 
         .area   _DATA
-pages:  .ds     1                       ; Zaehler, oberes Byte
+pages:  .ds     1                       ; counter, high byte
 
         .area   _CODE
 _kc_line_run:
-        ;; Zeichenart: ODER C / XOR C oder NOP
+        ;; drawing mode: OR C / XOR C or NOP
         ld      a, (_kc_plot_keep)
         or      a, a
         ld      a, #0xB1                ; or c
@@ -26,7 +26,7 @@ set_or:
         and     a, #0xA9                ; xor c
         ld      (op_xor), a
 
-        ;; Konstanten in die Schleife eintragen
+        ;; enter constants into the loop
         ld      hl, (_kc_line_minor)
         ld      a, l
         ld      (sub_low + 1), a
@@ -38,7 +38,7 @@ set_or:
         ld      a, h
         ld      (add_high + 1), a
 
-        ;; Schrittroutinen: IX bleibt frei, DE = x-Schritt, HL = y-Schritt
+        ;; step routines: IX stays free, DE = x step, HL = y step
         ld      a, (_kc_model)
         cp      a, #4
         jr      Z, model4
@@ -70,12 +70,12 @@ chosen:
         ld      a, (_kc_line_steep)
         or      a, a
         jr      Z, flat
-        ex      de, hl                  ; DE = lange, HL = kurze Achse
+        ex      de, hl                  ; DE = long, HL = short axis
 flat:
         ld      (call_minor + 1), hl
         ld      (call_major + 1), de
 
-        ;; major + 1 Pixel: B zaehlt unten, pages oben
+        ;; major + 1 pixels: B counts the low part, pages the high part
         ld      hl, (_kc_line_major)
         ld      a, h
         inc     a
@@ -84,7 +84,7 @@ flat:
         inc     a
         ld      b, a
         jr      NZ, counted
-        ld      a, h                    ; unteres Byte 0 heisst 256
+        ld      a, h                    ; low byte 0 means 256
         inc     a
         ld      (pages), a
 counted:
@@ -95,7 +95,7 @@ counted:
         call    kc_address
         ld      a, (_kc_line_mask)
         ld      c, a
-        ld      de, (_kc_line_major)    ; Fehlerwert = major / 2
+        ld      de, (_kc_line_major)    ; error value = major / 2
         srl     d
         rr      e
 
@@ -135,7 +135,7 @@ next:
         jr      NZ, pixel
         ret
 
-;; KC85/4: H = 80h + Spalte, L = Zeile
+;; KC85/4: H = 80h + column, L = line
 right4:
         rrc     c
         ret     NC
@@ -153,8 +153,8 @@ up4:
         dec     l
         ret
 
-;; KC85/2, /3: innerhalb von vier Zeilen und eines Blocks nur weiterzaehlen,
-;; sonst die Adresse neu berechnen
+;; KC85/2, /3: within four lines and one block just count on,
+;; otherwise recompute the address
 right23:
         rrc     c
         ret     NC

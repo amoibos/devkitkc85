@@ -6,108 +6,108 @@
 #define KC_MODEL_3  3
 #define KC_MODEL_4  4
 
-/* Vor allen Bildfunktionen einmal aufrufen. */
+/* Call once before any screen function. */
 void KC_init(void);
 unsigned char KC_getModel(void);
 
-/* ---- Bild: direkt in den Bildspeicher, x 0..39, y 0..31 ---- */
+/* ---- Screen: directly into video memory, x 0..39, y 0..31 ---- */
 /* fg 0..15, bg 0..7 */
 #define KC_COLOR(fg, bg)  ((unsigned char)(((fg) << 3) | (bg)))
 
 void KC_clear(unsigned char color);
 void KC_setColor(unsigned char x, unsigned char y, unsigned char color);
-/* Zeichen 20h..5Fh; Kleinbuchstaben werden gross ausgegeben.
-   Die Farbe der Zellen bleibt, am Zeilenende wird abgeschnitten. */
+/* Characters 20h..5Fh; lower case letters are printed in upper case.
+   The colour of the cells stays, the text is cut off at the end of the row. */
 void KC_print(unsigned char x, unsigned char y, const char *text);
 
-/* Schiebt die Zellenzeilen top..bottom um eine Zeile nach oben, unten wird
-   eine leere Zeile frei. Nur die Pixel, die Farben bleiben stehen. */
+/* Scrolls the cell rows top..bottom up by one row, leaving an empty row at
+   the bottom. Pixels only, the colours stay where they are. */
 void KC_scrollUp(unsigned char top, unsigned char bottom);
 
-/* ---- Bildseiten, nur KC85/4 (auf /2 und /3 ohne Wirkung) ---- */
-/* page 0 oder 1. Alle Zeichenfunktionen schreiben auf die Zeichenseite.
-   Seite 1 hat nach dem Start undefinierten Inhalt: erst KC_clear. Beim
-   Programmende wird wieder die Seite von vorher eingestellt. */
+/* ---- Screen pages, KC85/4 only (no effect on /2 and /3) ---- */
+/* page 0 or 1. All drawing functions write to the draw page. Page 1 has
+   undefined content after power-up: call KC_clear first. When the program ends
+   the previous page is selected again. */
 void KC_setDrawPage(unsigned char page);
-void KC_showPage(unsigned char page);      /* am besten nach KC_waitFrame */
+void KC_showPage(unsigned char page);      /* best after KC_waitFrame */
 
-/* ---- Kacheln: 8x8 Pixel, 8 Byte, hoechstes Bit links ---- */
+/* ---- Tiles: 8x8 pixels, 8 bytes, most significant bit on the left ---- */
 #define KC_TILE_BLOCKS  4
 
-/* Meldet count Kacheln als Nummern first.. an. Es wird nur der Zeiger gemerkt.
-   Bis zu KC_TILE_BLOCKS Bloecke; gleiches first ersetzt den Block. */
+/* Registers count tiles as numbers first.. Only the pointer is remembered.
+   Up to KC_TILE_BLOCKS blocks; the same first replaces the block. */
 void KC_loadTiles(const unsigned char *tiles, unsigned char first,
                   unsigned char count);
-/* Unbekannte Nummern werden nicht gezeichnet. Die Farbe bleibt. */
+/* Unknown numbers are not drawn. The colour stays. */
 void KC_setTile(unsigned char x, unsigned char y, unsigned char tile);
 
-/* ---- Software-Sprites: x in Pixeln 0..319, y 0..255 ---- */
-#define KC_SPRITE_MAX_WIDTH  4          /* Bytes, also 32 Pixel */
+/* ---- Software sprites: x in pixels 0..319, y 0..255 ---- */
+#define KC_SPRITE_MAX_WIDTH  4          /* bytes, that is 32 pixels */
 
 typedef struct {
-    unsigned char width;                /* Breite in Bytes (Pixel / 8) */
-    unsigned char height;               /* Hoehe in Zeilen */
-    const unsigned char *data;          /* zeilenweise, hoechstes Bit links */
+    unsigned char width;                /* width in bytes (pixels / 8) */
+    unsigned char height;               /* height in lines */
+    const unsigned char *data;          /* line by line, most significant bit on the left */
 } KC_sprite;
 
-/* Verknuepft das Sprite per XOR mit dem Bild: zweimal an derselben Stelle
-   gezeichnet, ist der Hintergrund wieder da. Die Farben bleiben die der
-   Zellen. Rechts und unten wird abgeschnitten. */
+/* Combines the sprite with the screen by XOR: drawn twice at the same place,
+   the background is back. The colours remain those of the cells. Clipped at the
+   right and bottom edge. */
 void KC_drawSprite(unsigned int x, unsigned char y, const KC_sprite *sprite);
 #define KC_eraseSprite(x, y, sprite)  KC_drawSprite((x), (y), (sprite))
 
-/* ---- Punkte, Linien, Kreise: x in Pixeln 0..319, y 0..255 ---- */
-/* Die Farben bleiben die der Zellen. Was ausserhalb liegt, entfaellt. */
-#define KC_PLOT_SET    0                /* Voreinstellung */
+/* ---- Points, lines, circles: x in pixels 0..319, y 0..255 ---- */
+/* The colours remain those of the cells. Anything outside is dropped. */
+#define KC_PLOT_SET    0                /* default */
 #define KC_PLOT_CLEAR  1
-#define KC_PLOT_XOR    2                /* zweimal zeichnen stellt wieder her */
+#define KC_PLOT_XOR    2                /* drawing twice restores */
 
 void KC_setPlotMode(unsigned char mode);
 void KC_plot(unsigned int x, unsigned char y);
 void KC_line(unsigned int x0, unsigned char y0,
              unsigned int x1, unsigned char y1);
-/* Kreis in Pixeln; die Pixel des KC85 sind annaehernd quadratisch. */
+/* Circle in pixels; the pixels of the KC85 are almost square. */
 void KC_circle(unsigned int x, unsigned char y, unsigned char radius);
 
-/* ---- Bildtakt (etwa 50 pro Sekunde) ---- */
+/* ---- Frame timing (about 50 per second) ---- */
 void KC_waitFrame(void);
 
-/* ---- Ton: zwei Rechteckkanaele, gemeinsame Lautstaerke ---- */
-#define KC_RIGHT  0                 /* CTC-Kanal 0 */
-#define KC_LEFT   1                 /* CTC-Kanal 1 */
+/* ---- Sound: two square wave channels, shared volume ---- */
+#define KC_RIGHT  0                 /* CTC channel 0 */
+#define KC_LEFT   1                 /* CTC channel 1 */
 
-/* Teiler zu einer Frequenz in Hz (14..20000). Frequenz = 54688 / Teiler;
-   der KC85/4 klingt wegen seines Takts gut 1 % hoeher. */
+/* Divider for a frequency in Hz (14..20000). Frequency = 54688 / divider;
+   the KC85/4 sounds a good 1 % higher because of its clock. */
 #define KC_DIVIDER(hz)  ((unsigned int)((54688UL + (hz) / 2) / (hz)))
 
-/* Teiler 1..4096; 0 schaltet den Kanal ab. Der Ton laeuft weiter, bis er
-   geaendert wird. Ueber 256 wird der Teiler auf Vielfache von 16 gerundet. */
+/* Divider 1..4096; 0 switches the channel off. The note keeps sounding until
+   it is changed. Above 256 the divider is rounded to multiples of 16. */
 void KC_tone(unsigned char channel, unsigned int divider);
-void KC_setVolume(unsigned char volume);     /* 0 = stumm .. 15 */
-void KC_silence(void);                       /* beide Kanaele aus */
+void KC_setVolume(unsigned char volume);     /* 0 = mute .. 15 */
+void KC_silence(void);                       /* both channels off */
 
-/* ---- Musik und Soundeffekte im Bildtakt ---- */
+/* ---- Music and sound effects driven per frame ---- */
 typedef struct {
-    unsigned int divider;               /* wie bei KC_tone, 0 = Pause */
-    unsigned char frames;               /* Dauer in Bildern, 1..255 */
+    unsigned int divider;               /* as for KC_tone, 0 = rest */
+    unsigned char frames;               /* duration in frames, 1..255 */
 } KC_note;
 
 #define KC_NOTE(hz, frames)  { KC_DIVIDER(hz), (frames) }
 #define KC_REST(frames)      { 0, (frames) }
-#define KC_END               { 0, 0 }   /* Ende der Liste */
-#define KC_LOOP              { 1, 0 }   /* von vorn, nur bei Musik */
+#define KC_END               { 0, 0 }   /* end of the list */
+#define KC_LOOP              { 1, 0 }   /* start over, music only */
 
-/* Je Kanal eine Notenliste; sie muss bestehen bleiben, solange sie spielt.
-   Gleiche Toene hintereinander verschmelzen, dann eine kurze Pause setzen. */
+/* One note list per channel; it has to stay valid as long as it plays.
+   Equal notes in a row merge, put a short rest in between. */
 void KC_playMusic(unsigned char channel, const KC_note *notes);
 void KC_stopMusic(void);
-/* Der Effekt uebernimmt den Kanal; die Musik laeuft stumm weiter und ist
-   danach wieder zu hoeren. Ein neuer Effekt ersetzt den alten. */
+/* The effect takes over the channel; the music continues silently and is
+   heard again afterwards. A new effect replaces the old one. */
 void KC_playEffect(unsigned char channel, const KC_note *notes);
-/* Einmal je Bild aufrufen, sonst passiert nichts. */
+/* Call once per frame, otherwise nothing happens. */
 void KC_soundUpdate(void);
 
-/* ---- Eingabe: Tastencodes von CAOS, Buchstaben als Grossbuchstaben ---- */
+/* ---- Input: CAOS key codes, letters in upper case ---- */
 #define KC_KEY_NONE   0x00
 #define KC_KEY_BRK    0x03
 #define KC_KEY_LEFT   0x08
@@ -117,48 +117,48 @@ void KC_soundUpdate(void);
 #define KC_KEY_ENTER  0x0D
 #define KC_KEY_SPACE  0x20
 
-/* Gerade gehaltene Taste. Es gibt immer nur eine. */
+/* The key held right now. There is only ever one. */
 unsigned char KC_getKey(void);
-/* Nur beim Wechsel auf eine neue Taste, sonst 0. Je Bild einmal abfragen. */
+/* Only on a change to a new key, otherwise 0. Poll once per frame. */
 unsigned char KC_getKeyPressed(void);
 void KC_waitKey(void);
 
-/* ---- Joystick am Modul M008, unabhaengig von der Tastatur ---- */
+/* ---- Joystick on the M008 module, independent of the keyboard ---- */
 #define KC_JOY_UP     0x01
 #define KC_JOY_DOWN   0x02
 #define KC_JOY_LEFT   0x04
 #define KC_JOY_RIGHT  0x08
-#define KC_JOY_FIRE   0x30              /* beide Knoepfe */
+#define KC_JOY_FIRE   0x30              /* both buttons */
 
-/* Gedrueckte Richtungen und Knoepfe als Bits, ohne Modul immer 0. */
+/* Pressed directions and buttons as bits, always 0 without the module. */
 unsigned char KC_getJoystick(void);
 
-/* ---- Textausgabe ueber CAOS an der Cursorposition ---- */
+/* ---- Text output through CAOS at the cursor position ---- */
 void KC_putchar(char c);
 void KC_puts(const char *text);
 
-/* ---- Grosse ROMs: segmentiertes Modul M049, 32 Baenke zu 16 KByte ---- */
-/* Fenster 4000h..7FFFh. Programm, Daten und Stack muessen unterhalb bleiben. */
+/* ---- Large ROMs: segmented module M049, 32 banks of 16 KB ---- */
+/* Window 4000h..7FFFh. Program, data and stack have to stay below it. */
 #define KC_BANK_SIZE    0x4000u
 #define KC_BANK_WINDOW  ((const unsigned char *)0x4000)
 
-/* Nach KC_init aufrufen. Sucht das Modul in Schacht 08 und 0C, blendet Bank 0
-   ein (beim /4 anstelle des RAM bei 4000h). Rueckgabe: Schacht oder 0. */
+/* Call after KC_init. Looks for the module in slots 08 and 0C and maps in
+   bank 0 (on the /4 instead of the RAM at 4000h). Returns the slot or 0. */
 unsigned char KC_openBanks(void);
-/* Vor dem Programmende aufrufen: Modul aus, RAM wie vorher. */
+/* Call before the program ends: module off, RAM as before. */
 void KC_closeBanks(void);
-void KC_setBank(unsigned char bank);        /* 0..31, nur nach KC_openBanks */
-/* Kopiert aus dem ROM, auch ueber Bankgrenzen. Die Bank bleibt umgeschaltet. */
+void KC_setBank(unsigned char bank);        /* 0..31, only after KC_openBanks */
+/* Copies from the ROM, across bank boundaries too. The bank stays switched. */
 void KC_bankCopy(void *dst, unsigned char bank, unsigned int offset,
                  unsigned int length);
-/* Wie KC_bankCopy, danach ist wieder die Bank von vorher eingeblendet. */
+/* Like KC_bankCopy, afterwards the previous bank is mapped in again. */
 void KC_bankRead(void *dst, unsigned char bank, unsigned int offset,
                  unsigned int length);
 
-/* ---- Programmcode in ROM-Baenken ----
-   Eine C-Datei mit  #pragma codeseg CODE_n  liegt in ROM-Bank n (1..15). Was
-   von aussen gerufen wird, bekommt den Zusatz __banked; im Makefile gibt
-   CODEBANKS die hoechste Nummer an. Dort darf KC_setBank/KC_bankCopy nicht
-   gerufen werden, nur KC_bankRead. KC_openBanks muss vorher gelaufen sein. */
+/* ---- Program code in ROM banks ----
+   A C file with  #pragma codeseg CODE_n  lives in ROM bank n (1..15). Whatever
+   is called from outside gets the attribute __banked; in the Makefile CODEBANKS
+   gives the highest number. KC_setBank/KC_bankCopy must not be called there,
+   only KC_bankRead. KC_openBanks must have run before. */
 
 #endif

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Testet ein ROM-Image in JKCEMU (M049) auf KC85/2, /3 und /4.
+"""Tests a ROM image in JKCEMU (M049) on KC85/2, /3 and /4.
 
-  romtest.py [--system KC85_2]... --out ORDNER SPIEL.rom SCHRITT...
+  romtest.py [--system KC85_2]... --out DIR GAME.rom STEP...
 
-Die Schritte stehen in RomTest.java.
+The steps are described in RomTest.java.
 """
 import argparse
 import os
@@ -42,7 +42,7 @@ def main():
              system, out, *options.steps],
             env=dict(os.environ, APPDATA=appdata), timeout=500, capture_output=True, text=True)
         print("".join(l + "\n" for l in result.stdout.splitlines()
-                      if l.startswith(("ok", "FEHLER"))) + result.stderr[-2000:], end="")
+                      if l.startswith(("ok", "FAIL"))) + result.stderr[-2000:], end="")
         failed |= result.returncode != 0
     sys.exit(failed)
 

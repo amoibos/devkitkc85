@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Baut examples/08_bank und testet es in JKCEMU (M049) auf KC85/2, /3, /4."""
+"""Builds examples/08_bank and tests it in JKCEMU (M049) on KC85/2, /3, /4."""
 import os
 import subprocess
 import sys
@@ -37,7 +37,7 @@ def main():
              system, OUT, os.path.join(EXAMPLE, "build", "BANK.KCC")],
             env=dict(os.environ, APPDATA=appdata), timeout=400, capture_output=True, text=True)
         print("".join(l + "\n" for l in result.stdout.splitlines()
-                      if l.startswith(("ok", "FEHLER"))) + result.stderr[-2000:], end="")
+                      if l.startswith(("ok", "FAIL"))) + result.stderr[-2000:], end="")
         failed |= result.returncode != 0
     sys.exit(failed)
 

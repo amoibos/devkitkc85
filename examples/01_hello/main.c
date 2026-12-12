@@ -2,5 +2,5 @@
 
 void main(void)
 {
-    KC_puts("HALLO AUS C\r\n");
+    KC_puts("HELLO FROM C\r\n");
 }

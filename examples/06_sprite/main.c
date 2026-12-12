@@ -1,5 +1,5 @@
-/* Ein Sprite pixelweise mit den Pfeiltasten bewegen, vor einem Hintergrund.
-   Ende mit Q. */
+/* Move a sprite pixel by pixel with the arrow keys, in front of a background.
+   Q quits. */
 #include "KClib.h"
 #include "ghost.h"
 
@@ -18,7 +18,7 @@ void main(void)
     for (row = 1; row < 32; row++)
         for (col = 0; col < 40; col++)
             KC_setTile(col, row, 0);
-    KC_print(0, 0, "PFEILTASTEN   Q = ENDE");
+    KC_print(0, 0, "ARROW KEYS    Q = QUIT");
     KC_drawSprite(x, y, &ghost);
 
     do {

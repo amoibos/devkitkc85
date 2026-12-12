@@ -1,6 +1,5 @@
-/* Drei Figuren fliegen ueber den Bildschirm. Auf dem /4 wird auf der
-   verdeckten Seite gezeichnet und dann umgeschaltet, das flimmert nicht.
-   /2 und /3 haben nur eine Seite. Ende mit Q. */
+/* Three figures fly across the screen. On the /4 the hidden page is drawn and
+   then shown, which does not flicker. /2 and /3 have only one page. Q quits. */
 #include "KClib.h"
 #include "ghost.h"
 
@@ -11,7 +10,7 @@ static unsigned char y[COUNT] = { 30, 100, 180 };
 static signed char dx[COUNT] = { 2, -2, 2 };
 static signed char dy[COUNT] = { 2, 2, -2 };
 
-/* wo die Figuren auf jeder Seite stehen */
+/* where the figures are on each page */
 static unsigned int drawn_x[2][COUNT];
 static unsigned char drawn_y[2][COUNT];
 
@@ -24,8 +23,8 @@ void main(void)
     for (page = 0; page < pages; page++) {
         KC_setDrawPage(page);
         KC_clear(KC_COLOR(7, 1));
-        KC_print(0, 0, pages == 2 ? "ZWEI SEITEN   Q = ENDE"
-                                  : "EINE SEITE    Q = ENDE");
+        KC_print(0, 0, pages == 2 ? "TWO PAGES     Q = QUIT"
+                                  : "ONE PAGE      Q = QUIT");
         for (i = 0; i < COUNT; i++) {
             drawn_x[page][i] = x[i];
             drawn_y[page][i] = y[i];

@@ -1,10 +1,10 @@
-/* Melodie mit Begleitung; Leertaste und Eingabe loesen Effekte aus. */
+/* Melody with accompaniment; space and enter trigger effects. */
 #include "KClib.h"
 
-#define T 16                            /* Bilder je Viertel */
+#define T 16                            /* frames per quarter note */
 #define N(hz, v)  KC_NOTE(hz, (v) * T - 2), KC_REST(2)
 
-static const KC_note melody[] = {       /* Alle meine Entchen */
+static const KC_note melody[] = {       /* German children's song "Alle meine Entchen" */
     N(523, 1), N(587, 1), N(659, 1), N(698, 1), N(784, 2), N(784, 2),
     N(880, 1), N(880, 1), N(880, 1), N(880, 1), N(784, 4),
     N(880, 1), N(880, 1), N(880, 1), N(880, 1), N(784, 4),
@@ -29,9 +29,9 @@ void main(void)
 
     KC_init();
     KC_clear(KC_COLOR(7, 1));
-    KC_print(2, 2, "LEERTASTE: SPRUNG");
-    KC_print(2, 4, "ENTER:     MUENZE");
-    KC_print(2, 6, "Q:         ENDE");
+    KC_print(2, 2, "SPACE: JUMP");
+    KC_print(2, 4, "ENTER: COIN");
+    KC_print(2, 6, "Q:     QUIT");
     KC_setVolume(10);
     KC_playMusic(KC_RIGHT, melody);
     KC_playMusic(KC_LEFT, bass);

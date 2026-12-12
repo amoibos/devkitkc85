@@ -1,13 +1,13 @@
-;; Interrupt-Huelle. CAOS-Interruptroutinen brauchen IX = 01F0h, SDCC nutzt IX
-;; als Rahmenzeiger. Jeder belegte Vektor 01E2h-01EEh (PIO und CTC) wird auf
-;; eine Huelle umgelegt, die IX setzt und dann die CAOS-Routine ruft.
+;; Interrupt wrapper. CAOS interrupt routines need IX = 01F0h, SDCC uses IX
+;; as frame pointer. Every used vector 01E2h-01EEh (PIO and CTC) is redirected
+;; to a wrapper that sets IX and then calls the CAOS routine.
         .module irq
         .globl  kc_irq_install, kc_irq_remove
 
         VECTORS = 0x01E2
         COUNT   = 7
         STUBLEN = 12
-        CALLARG = 7                     ; Lage der Zieladresse in der Huelle
+        CALLARG = 7                     ; position of the target address in the wrapper
 
         .area   _CODE
 kc_irq_install:
@@ -19,13 +19,13 @@ install_loop:
         push    bc
         ld      c, (hl)
         inc     hl
-        ld      b, (hl)                 ; BC = CAOS-Routine
+        ld      b, (hl)                 ; BC = CAOS routine
         ld      a, b
         or      a, c
-        jr      Z, install_next         ; leerer Vektor bleibt leer
+        jr      Z, install_next         ; an empty vector stays empty
         ld      (hl), d
         dec     hl
-        ld      (hl), e                 ; Vektor zeigt auf die Huelle
+        ld      (hl), e                 ; vector points to the wrapper
         inc     hl
 install_next:
         inc     hl
@@ -55,7 +55,7 @@ remove_loop:
         ld      c, a
         inc     de
         ld      a, (de)
-        ld      b, a                    ; BC = gemerkte CAOS-Routine
+        ld      b, a                    ; BC = remembered CAOS routine
         or      a, c
         jr      Z, remove_next
         ld      (hl), c
@@ -77,42 +77,42 @@ remove_next:
 stub0:
         push    ix
         ld      ix, #0x01F0
-        call    0                       ; Adresse wird beim Start eingesetzt
+        call    0                       ; the address is filled in at start
         pop     ix
-        ret                             ; RETI hat schon die CAOS-Routine ausgefuehrt
+        ret                             ; the CAOS routine has already executed RETI
 stub1:
         push    ix
         ld      ix, #0x01F0
-        call    0                       ; Adresse wird beim Start eingesetzt
+        call    0                       ; the address is filled in at start
         pop     ix
-        ret                             ; RETI hat schon die CAOS-Routine ausgefuehrt
+        ret                             ; the CAOS routine has already executed RETI
 stub2:
         push    ix
         ld      ix, #0x01F0
-        call    0                       ; Adresse wird beim Start eingesetzt
+        call    0                       ; the address is filled in at start
         pop     ix
-        ret                             ; RETI hat schon die CAOS-Routine ausgefuehrt
+        ret                             ; the CAOS routine has already executed RETI
 stub3:
         push    ix
         ld      ix, #0x01F0
-        call    0                       ; Adresse wird beim Start eingesetzt
+        call    0                       ; the address is filled in at start
         pop     ix
-        ret                             ; RETI hat schon die CAOS-Routine ausgefuehrt
+        ret                             ; the CAOS routine has already executed RETI
 stub4:
         push    ix
         ld      ix, #0x01F0
-        call    0                       ; Adresse wird beim Start eingesetzt
+        call    0                       ; the address is filled in at start
         pop     ix
-        ret                             ; RETI hat schon die CAOS-Routine ausgefuehrt
+        ret                             ; the CAOS routine has already executed RETI
 stub5:
         push    ix
         ld      ix, #0x01F0
-        call    0                       ; Adresse wird beim Start eingesetzt
+        call    0                       ; the address is filled in at start
         pop     ix
-        ret                             ; RETI hat schon die CAOS-Routine ausgefuehrt
+        ret                             ; the CAOS routine has already executed RETI
 stub6:
         push    ix
         ld      ix, #0x01F0
-        call    0                       ; Adresse wird beim Start eingesetzt
+        call    0                       ; the address is filled in at start
         pop     ix
-        ret                             ; RETI hat schon die CAOS-Routine ausgefuehrt
+        ret                             ; the CAOS routine has already executed RETI

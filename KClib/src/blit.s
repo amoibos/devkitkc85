@@ -1,12 +1,12 @@
-;; Schnelle Schreibroutinen fuer den Bildspeicher (sdcccall 1: HL, DE).
-;; Der Aufrufer hat den IRM bereits eingeblendet.
+;; Fast write routines for video memory (sdcccall 1: HL, DE).
+;; The caller has already switched in the IRM.
         .module blit
         .globl  _kc_blit4, _kc_blit23
 
         .area   _CODE
 
 ;; void kc_blit4(unsigned char *dst, const unsigned char *bits);
-;; KC85/4: die 8 Zeilen einer Zelle liegen hintereinander
+;; KC85/4: the 8 lines of a cell are consecutive
 _kc_blit4:
         ex      de, hl
         .rept   8
@@ -15,7 +15,7 @@ _kc_blit4:
         ret
 
 ;; void kc_blit23(unsigned char *dst, const unsigned char *bits);
-;; KC85/2, /3: Zeilen 0..3 im Abstand 80h, Zeilen 4..7 ebenso ab dst+20h
+;; KC85/2, /3: lines 0..3 are 80h apart, lines 4..7 likewise from dst+20h
 _kc_blit23:
         ld      bc, #0x80
         .rept   4

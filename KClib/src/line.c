@@ -1,13 +1,13 @@
 #include "kc_video.h"
 
-/* von line_asm.s gelesen und veraendert */
+/* read and modified by line_asm.s */
 unsigned int kc_line_major, kc_line_minor;
 unsigned char kc_line_column, kc_line_y, kc_line_mask;
 unsigned char kc_line_left, kc_line_up, kc_line_steep;
 
 void kc_line_run(void);
 
-/* Linien, die rechts hinausgehen: Pixel fuer Pixel, kc_pset schneidet ab */
+/* Lines leaving on the right: pixel by pixel, kc_pset clips */
 static void clipped(unsigned int x, unsigned char y)
 {
     unsigned int i = 0, error = kc_line_major >> 1;
@@ -31,7 +31,7 @@ static void clipped(unsigned int x, unsigned char y)
     }
 }
 
-/* Bresenham: entlang der laengeren Achse laeuft jeder Schritt */
+/* Bresenham: along the longer axis every step moves */
 void KC_line(unsigned int x0, unsigned char y0,
              unsigned int x1, unsigned char y1)
 {

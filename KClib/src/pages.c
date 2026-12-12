@@ -1,8 +1,8 @@
 #include "kc_video.h"
 
-/* Bit 0: angezeigte Seite, Bit 2: Seite fuer CPU-Zugriffe. Die Kopie von
-   CAOS wird mitgefuehrt, damit alle anderen Zugriffe die Seite behalten. */
-extern unsigned char kc_pages_used;     /* in crt0: beim Ende zuruecksetzen */
+/* Bit 0: displayed page, bit 2: page for CPU accesses. The CAOS copy is
+   updated too, so that all other accesses keep the page. */
+extern unsigned char kc_pages_used;     /* in crt0: reset at the end */
 
 static void select_page(unsigned char bit, unsigned char page)
 {

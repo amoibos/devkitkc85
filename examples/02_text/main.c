@@ -6,9 +6,9 @@ void main(void)
     unsigned char i;
 
     KC_init();
-    KC_clear(KC_COLOR(7, 1));                 /* weiss auf blau */
+    KC_clear(KC_COLOR(7, 1));                 /* white on blue */
 
-    /* alle 32 Zeilen, ueber die Grenze bei Spalte 32 hinweg */
+    /* all 32 rows, across the boundary at column 32 */
     for (i = 0; i < 32; i++) {
         line[0] = 'A' + (i % 26);
         line[1] = 0;
@@ -25,11 +25,11 @@ void main(void)
     KC_print(8, 31, line);
 
     KC_print(3, 3, "devkitKC85");
-    KC_print(28, 17, "UEBER SPALTE 32");      /* wird abgeschnitten */
+    KC_print(28, 17, "ACROSS COLUMN 32");      /* is cut off */
     KC_print(3, 5, KC_getModel() == KC_MODEL_2 ? "KC85/2" :
                    KC_getModel() == KC_MODEL_3 ? "KC85/3" : "KC85/4");
 
-    KC_print(3, 8, "FARBEN");
+    KC_print(3, 8, "COLOURS");
     for (i = 0; i < 16; i++) {
         KC_print(3 + i * 2, 10, "X");
         KC_setColor(3 + i * 2, 10, KC_COLOR(i, 0));

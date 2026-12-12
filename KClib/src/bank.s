@@ -1,4 +1,4 @@
-;; Segmentiertes ROM-Modul (M049): Zugriffe auf die Modulsteuerung
+;; Segmented ROM module (M049): access to the module control
         .module bank
         .globl  _KC_setBank
         .globl  _kc_mod_type, _kc_mod_get, _kc_mod_set
@@ -6,11 +6,11 @@
 
         .area   _CODE
 ;; void KC_setBank(unsigned char bank);   bank in A
-;; Direkt an Port 80h: schnell, aber an der CAOS-Kopie vorbei.
+;; Directly to port 80h: fast, but bypasses the CAOS copy.
 _KC_setBank:
-        ld      (_kc_bank_cur), a       ; fuer das Trampolin
-        add     a, a                    ; Segment steht in Bit 1..5
-        or      a, #0x41                ; aktiv, Basis 4000h
+        ld      (_kc_bank_cur), a       ; for the trampoline
+        add     a, a                    ; segment is in bits 1..5
+        or      a, #0x41                ; active, base 4000h
         ld      e, a
         ld      a, (_kc_bank_slot)
         ld      b, a
@@ -18,14 +18,14 @@ _KC_setBank:
         out     (c), e
         ret
 
-;; unsigned char kc_mod_type(unsigned char slot);   Strukturbyte
+;; unsigned char kc_mod_type(unsigned char slot);   structure byte
 _kc_mod_type:
         ld      b, a
         ld      c, #0x80
         in      a, (c)
         ret
 
-;; unsigned char kc_mod_get(unsigned char slot);    Steuerbyte laut CAOS
+;; unsigned char kc_mod_get(unsigned char slot);    control byte as CAOS has it
 _kc_mod_get:
         push    ix
         ld      ix, #0x01F0

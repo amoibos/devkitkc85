@@ -1,4 +1,4 @@
-// Test von examples/08_bank in JKCEMU mit M049 in Schacht 08. Aufruf ueber run.py.
+// Test of examples/08_bank in JKCEMU with the M049 in slot 08. Run via run.py.
 import java.awt.event.KeyEvent;
 import java.io.File;
 import javax.imageio.ImageIO;
@@ -15,7 +15,7 @@ public class BankTest {
         if (c == '\n') t.keyPressed(new KeyEvent(f, KeyEvent.KEY_PRESSED, 0, 0, KeyEvent.VK_ENTER, c));
         else t.keyTyped(c);
         Thread.sleep(200); t.keyReleased(); Thread.sleep(600);
-        if (c == '\n') Thread.sleep(6000);              // CAOS scrollt langsam
+        if (c == '\n') Thread.sleep(6000);              // CAOS scrolls slowly
     }
     static void type(String s) throws Exception {
         for (char c : s.toCharArray()) tap(c);
@@ -25,7 +25,7 @@ public class BankTest {
         ImageIO.write(f.createSnapshot(), "png", new File(out, name + ".png"));
     }
     static void check(String what, boolean ok) {
-        System.out.println((ok ? "ok     " : "FEHLER ") + what);
+        System.out.println((ok ? "ok     " : "FAIL ") + what);
         if (!ok) errors++;
     }
     static int mem(int a) { return t.getMemByte(a, false) & 0xFF; }
@@ -46,30 +46,30 @@ public class BankTest {
         t = f.getEmuThread();
         Thread.sleep(3000); tap('\n');
 
-        // 1. Programm als KCC geladen, es oeffnet das Modul selbst
+        // 1. program loaded as KCC, it opens the module itself
         if (kc4) t.setMemByte(0x4000, 0xA5);
         StringBuilder msg = new StringBuilder();
         FileInfo.createLoadData(new File(args[2])).loadIntoMemory(t, msg);
         type("bank\n");
-        check("KCC: alle Baenke und Bankgrenze richtig (" + result() + "/30)", result() == 30);
+        check("KCC: all banks and the bank boundary correct (" + result() + "/30)", result() == 30);
         snap(sys + "_1_kcc");
         tap(' ');
         Thread.sleep(2000);
-        check("KCC: Modul danach aus", mem(0x4000) != 'K');
-        if (kc4) check("KCC: RAM bei 4000h wieder da, Inhalt erhalten", mem(0x4000) == 0xA5);
+        check("KCC: module off afterwards", mem(0x4000) != 'K');
+        if (kc4) check("KCC: RAM at 4000h back, content preserved", mem(0x4000) == 0xA5);
 
-        // 2. Start direkt aus dem ROM, ohne vorher geladenes Programm
+        // 2. start directly from the ROM without a previously loaded program
         for (int a = 0x200; a < 0x1000; a++) t.setMemByte(a, 0);
         t.setMemByte(0x3E00, 0);
         if (kc4) type("switch 4 0\n");
         type("switch 8 41\n");
-        check("ROM: Kopf von Bank 0 bei 4000h sichtbar", mem(0x4000) == 'K' && mem(0x4004) == 'M');
+        check("ROM: header of bank 0 visible at 4000h", mem(0x4000) == 'K' && mem(0x4004) == 'M');
         type("bank\n");
-        check("ROM: Start aus dem Modul, alles richtig (" + result() + "/30)", result() == 30);
+        check("ROM: started from the module, everything correct (" + result() + "/30)", result() == 30);
         snap(sys + "_2_rom");
         tap(' ');
         Thread.sleep(2000);
-        check("ROM: Modul danach aus", mem(0x4000) != 'K');
+        check("ROM: module off afterwards", mem(0x4000) != 'K');
         System.exit(errors == 0 ? 0 : 1);
     }
 }

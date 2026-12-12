@@ -2,7 +2,7 @@
 
 static unsigned char irm_before;
 
-/* CAOS erwartet nach der Rueckkehr den Zustand von vorher, deshalb merken. */
+/* CAOS expects the previous state after returning, so remember it. */
 void kc_irm_on(void)
 {
     LOCK();

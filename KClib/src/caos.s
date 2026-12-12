@@ -1,4 +1,4 @@
-;; Aufrufe in CAOS. CAOS erwartet IX = 01F0h, SDCC nutzt IX selbst.
+;; Calls into CAOS. CAOS expects IX = 01F0h, SDCC uses IX itself.
         .module caos
         .globl  _KC_putchar
 
@@ -7,7 +7,7 @@
 _KC_putchar:
         push    ix
         ld      ix, #0x01F0
-        call    0xF003                  ; Programmverteiler PV1
-        .db     0x00                    ; CRT: Zeichen in A ausgeben
+        call    0xF003                  ; program distributor PV1
+        .db     0x00                    ; CRT: print the character in A
         pop     ix
         ret

@@ -3,7 +3,7 @@
 static unsigned int center_x;
 static unsigned char center_y;
 
-/* Zeile ausserhalb 0..255 entfaellt; die Spalte prueft kc_pset. */
+/* Rows outside 0..255 are dropped; kc_pset checks the column. */
 static void row(unsigned char a, int y)
 {
     if ((unsigned int)y > 255)
@@ -13,7 +13,7 @@ static void row(unsigned char a, int y)
         kc_pset(center_x - a, y);
 }
 
-/* die vier Spiegelbilder, jedes nur einmal (wichtig fuer XOR) */
+/* the four mirror images, each only once (important for XOR) */
 static void mirror(unsigned char a, unsigned char b)
 {
     row(a, (int)center_y + b);

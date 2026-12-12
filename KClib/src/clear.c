@@ -15,7 +15,7 @@ void KC_clear(unsigned char color)
         for (x = 0; x < 40; x++) {
             unsigned char *p = (unsigned char *)(0x8000 + ((unsigned int)x << 8));
             fill(p, 256, 0);
-            /* je Spalte sperren, damit Tasten nicht verloren gehen */
+            /* lock per column so that no keys get lost */
             LOCK();
             port84 = CAOS_PORT84 ^ COLOR_PLANE;
             fill(p, 256, color);
@@ -23,8 +23,8 @@ void KC_clear(unsigned char color)
             UNLOCK();
         }
     } else {
-        fill((unsigned char *)0x8000, 0x2800, 0);      /* Pixel */
-        fill((unsigned char *)0xA800, 0x0A00, color);  /* Farben */
+        fill((unsigned char *)0x8000, 0x2800, 0);      /* pixels */
+        fill((unsigned char *)0xA800, 0x0A00, color);  /* colours */
     }
     kc_irm_off();
 }

@@ -1,6 +1,6 @@
-// Startet ein ROM-Image vom M049 (Schacht 08) in JKCEMU. Aufruf:
-//   RomTest SYSTEM AUSGABEORDNER SCHRITT...
-// Schritte: type:TEXT (\n = Enter), wait:MS, snap:NAME, expect:ADRHEX=WERTHEX
+// Starts a ROM image from the M049 (slot 08) in JKCEMU. Call:
+//   RomTest SYSTEM OUTPUTDIR STEP...
+// Steps: type:TEXT (\n = enter), wait:MS, snap:NAME, expect:ADRHEX=VALUEHEX
 import java.awt.event.KeyEvent;
 import java.io.File;
 import javax.imageio.ImageIO;
@@ -14,7 +14,7 @@ public class RomTest {
         if (c == '\n') t.keyPressed(new KeyEvent(f, KeyEvent.KEY_PRESSED, 0, 0, KeyEvent.VK_ENTER, c));
         else t.keyTyped(c);
         Thread.sleep(200); t.keyReleased(); Thread.sleep(600);
-        if (c == '\n') Thread.sleep(4000);              // CAOS scrollt langsam
+        if (c == '\n') Thread.sleep(4000);              // CAOS scrolls slowly
     }
     static int mem(int a) { return t.getMemByte(a, false) & 0xFF; }
 
@@ -41,7 +41,7 @@ public class RomTest {
             } else if (step[0].equals("expect")) {
                 String[] p = step[1].split("=");
                 int got = mem(Integer.parseInt(p[0], 16)), want = Integer.parseInt(p[1], 16);
-                System.out.printf("%s Speicher %s = %02X (soll %02X)%n", got == want ? "ok    " : "FEHLER", p[0], got, want);
+                System.out.printf("%s memory %s = %02X (expected %02X)%n", got == want ? "ok    " : "FAIL  ", p[0], got, want);
                 if (got != want) errors++;
             }
         }

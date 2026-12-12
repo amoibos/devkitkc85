@@ -1,12 +1,12 @@
-/* Abspieler: je Kanal eine Musik- und eine Effektspur. Der Zeitgeber wird nur
-   angefasst, wenn sich der hoerbare Ton aendert. */
+/* Player: one music and one effect track per channel. The timer is only
+   touched when the audible note changes. */
 #include "KClib.h"
 
 typedef struct {
     const KC_note *start;
-    const KC_note *next;                /* 0 = Spur aus */
-    unsigned int divider;               /* laufender Ton */
-    unsigned char left;                 /* Restdauer in Bildern */
+    const KC_note *next;                /* 0 = track off */
+    unsigned int divider;               /* current note */
+    unsigned char left;                 /* remaining duration in frames */
 } track;
 
 static track music[2], effect[2];
@@ -18,7 +18,7 @@ static void start(track *t, const KC_note *notes)
     t->left = 0;
 }
 
-/* ein Bild weiter; Ergebnis 1, wenn sich der Ton der Spur geaendert hat */
+/* advance one frame; returns 1 if the note of the track has changed */
 static unsigned char step(track *t, unsigned char may_loop)
 {
     const KC_note *n = t->next;
@@ -74,7 +74,7 @@ void KC_soundUpdate(void)
             if (effect_changed)
                 KC_tone(ch, effect[ch].divider);
         } else if (effect_changed || music_changed) {
-            /* Effekt gerade zu Ende oder neuer Ton der Musik */
+            /* effect just ended, or a new note of the music */
             KC_tone(ch, music[ch].divider);
         }
     }

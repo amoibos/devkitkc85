@@ -1,12 +1,12 @@
 ;; void KC_print(unsigned char x, unsigned char y, const char *text);
-;; sdcccall 1: x in A, y in L, text auf dem Stack (hier abraeumen).
-;; Zeichen 20h..5Fh aus dem CAOS-Zeichensatz, a..z werden gross.
+;; sdcccall 1: x in A, y in L, text on the stack (removed here).
+;; Characters 20h..5Fh from the CAOS character set, a..z become upper case.
         .module text
         .globl  _KC_print, _kc_irm_on, _kc_irm_off, _kc_blit4, _kc_blit23
         .globl  _kc_model, _kc_font, _kc_pixel_left, _kc_pixel_right
 
         .area   _CODE
-;; x in A, y in L, text auf dem Stack
+;; x in A, y in L, text on the stack
 _KC_print:
         ld      b, a
         ld      c, l
@@ -48,7 +48,7 @@ known:
         add     hl, hl
         ld      de, (_kc_font)
         add     hl, de
-        ex      de, hl                  ; DE = Zeichenmuster
+        ex      de, hl                  ; DE = character pattern
         push    bc
         ld      a, (_kc_model)
         cp      a, #4
